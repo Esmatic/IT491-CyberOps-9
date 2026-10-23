@@ -1,0 +1,98 @@
+ciscoasa#show running-config
+ASA Version 9.6(1)
+!
+hostname ciscoasa
+names
+!
+interface GigabitEthernet1/1
+ nameif inside
+ security-level 100
+ ip address 10.30.0.1 255.255.255.0
+!
+interface GigabitEthernet1/2
+ nameif dmz
+ security-level 50
+ ip address 10.30.10.1 255.255.255.0
+!
+interface GigabitEthernet1/3
+ nameif outside
+ security-level 0
+ ip address 198.51.100.1 255.255.255.0
+!
+interface GigabitEthernet1/4
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/5
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/6
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/7
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/8
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface Management1/1
+ management-only
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+object network INSIDE-NET
+ subnet 10.30.0.0 255.255.255.0
+ nat (inside,outside) dynamic interface
+!
+route outside 0.0.0.0 0.0.0.0 198.51.100.2 1
+!
+access-list INSIDE-OUT extended permit icmp 10.30.0.0 255.255.255.0 any echo
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 any eq www
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 any eq telnet
+access-list OUTSIDE-RETURN extended permit icmp any 10.30.0.0 255.255.255.0 echo-reply
+access-list OUTSIDE-RETURN extended permit tcp any eq www 10.30.0.0 255.255.255.0
+access-list OUTSIDE-RETURN extended permit tcp any eq telnet 10.30.0.0 255.255.255.0
+!
+!
+access-group INSIDE-OUT in interface inside
+access-group OUTSIDE-RETURN in interface outside
+!
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map type inspect dns preset_dns_map
+ parameters
+  message-length maximum 512
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp 
+  inspect icmp 
+  inspect tftp 
+!
+service-policy global_policy global
+!
+telnet timeout 5
+ssh timeout 5
+!
+!
+!
+!
+ciscoasa# 
