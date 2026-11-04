@@ -1,0 +1,317 @@
+ciscoasa#show running-config
+ASA Version 9.6(1)
+!
+hostname ciscoasa
+names
+!
+interface GigabitEthernet1/1
+ nameif inside
+ security-level 100
+ ip address 10.30.0.1 255.255.255.0
+!
+interface GigabitEthernet1/2
+ nameif dmz
+ security-level 50
+ ip address 10.30.10.1 255.255.255.0
+!
+interface GigabitEthernet1/3
+ nameif outside
+ security-level 0
+ ip address 198.51.100.1 255.255.255.0
+!
+interface GigabitEthernet1/4
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/5
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/6
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/7
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/8
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface Management1/1
+ management-only
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+object network DMZ-MAIL
+ host 10.30.10.11
+ nat (dmz,outside) static 198.51.100.11
+object network DMZ-WEB
+ host 10.30.10.10
+ nat (dmz,outside) static 198.51.100.10
+object network INSIDE-NET
+ subnet 10.30.0.0 255.255.255.0
+ nat (inside,outside) dynamic interface
+!
+route outside 0.0.0.0 0.0.0.0 198.51.100.2 1
+!
+access-list OUTSIDE-RETURN extended permit icmp any 10.30.0.0 255.255.255.0 echo-reply
+access-list OUTSIDE-RETURN extended permit tcp any eq www 10.30.0.0 255.255.255.0
+access-list OUTSIDE-RETURN extended permit tcp any eq telnet 10.30.0.0 255.255.255.0
+access-list OUTSIDE-RETURN extended deny icmp any 10.30.0.0 255.255.255.0 echo
+access-list OUTSIDE-RETURN extended permit tcp any host 10.30.10.10 eq www
+access-list OUTSIDE-RETURN extended permit tcp any host 198.51.100.10 eq www
+access-list OUTSIDE-RETURN extended permit tcp any host 10.30.10.11 eq smtp
+access-list OUTSIDE-RETURN extended permit tcp any host 198.51.100.11 eq smtp
+access-list OUTSIDE-RETURN extended permit tcp any host 10.30.10.11 eq pop3
+access-list OUTSIDE-RETURN extended permit tcp any host 198.51.100.11 eq pop3
+access-list OUTSIDE-RETURN extended deny ip any host 10.30.10.10
+access-list OUTSIDE-RETURN extended deny ip any host 198.51.100.10
+access-list OUTSIDE-RETURN extended deny ip any host 10.30.10.11
+access-list OUTSIDE-RETURN extended deny ip any host 198.51.100.11
+access-list OUTSIDE-RETURN extended deny ip any 10.30.0.0 255.255.255.0
+access-list DMZ-RETURN extended permit tcp host 10.30.10.10 eq www 10.30.0.0 255.255.255.0
+access-list DMZ-RETURN extended deny ip 10.30.10.0 255.255.255.0 10.30.0.0 255.255.255.0
+access-list DMZ-RETURN extended permit tcp host 10.30.10.10 eq www any
+access-list DMZ-RETURN extended permit tcp host 10.30.10.11 eq smtp any
+access-list DMZ-RETURN extended permit tcp host 10.30.10.11 eq pop3 any
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 host 10.30.10.10 eq www
+access-list INSIDE-OUT extended deny ip 10.30.0.0 255.255.255.0 10.30.10.0 255.255.255.0
+access-list INSIDE-OUT extended permit icmp 10.30.0.0 255.255.255.0 any echo
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 any eq www
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 any eq telnet
+!
+!
+access-group OUTSIDE-RETURN in interface outside
+access-group DMZ-RETURN in interface dmz
+access-group INSIDE-OUT in interface inside
+!
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map type inspect dns preset_dns_map
+ parameters
+  message-length maximum 512
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp 
+  inspect icmp 
+  inspect tftp 
+!
+service-policy global_policy global
+!
+telnet timeout 5
+ssh timeout 5
+!
+!
+!
+!
+
+
+
+
+
+
+
+
+
+
+Router#show running-config
+Building configuration...
+
+Current configuration : 796 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname Router
+!
+!
+!
+!
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ ip address 198.51.100.2 255.255.255.0
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/1
+ ip address 192.0.2.1 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ mac-address 0003.e413.9401
+ no ip address
+ shutdown
+!
+ip classless
+ip route 203.0.113.0 255.255.255.0 192.0.2.2 
+ip route 10.30.0.0 255.255.255.0 198.51.100.1 
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ login
+!
+!
+!
+end
+
+
+
+
+
+
+Router#show running-config
+Building configuration...
+
+Current configuration : 858 bytes
+!
+version 15.4
+no service timestamps log datetime msec
+no service timestamps debug datetime msec
+no service password-encryption
+!
+hostname Router
+!
+!
+!
+enable secret 5 $1$mERr$hx5rVt7rPNoS4wqbXKX7m0
+!
+!
+!
+!
+!
+!
+ip cef
+no ipv6 cef
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+!
+spanning-tree mode pvst
+!
+!
+!
+!
+!
+!
+interface GigabitEthernet0/0/0
+ ip address 192.0.2.2 255.255.255.252
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/1
+ ip address 203.0.113.1 255.255.255.0
+ duplex auto
+ speed auto
+!
+interface GigabitEthernet0/0/2
+ no ip address
+ duplex auto
+ speed auto
+ shutdown
+!
+interface Vlan1
+ mac-address 000b.be3d.c501
+ no ip address
+ shutdown
+!
+ip classless
+ip route 198.51.100.0 255.255.255.0 192.0.2.1 
+ip route 10.30.0.0 255.255.255.0 192.0.2.1 
+!
+ip flow-export version 9
+!
+!
+!
+!
+!
+!
+!
+line con 0
+!
+line aux 0
+!
+line vty 0 4
+ password cisco
+ login
+!
+!
+!
+end
+
+
+
+
+
