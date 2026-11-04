@@ -1,11 +1,20 @@
 ciscoasa#show access-list
 access-list cached ACL log flows: total 0, denied 0 (deny-flow-max 4096) alert-interval 300
-access-list INSIDE_POLICY; 4 elements; name hash: 0x1e056ee9
-access-list INSIDE_POLICY line 1 extended permit tcp 10.30.0.0 255.255.255.0 host 10.30.10.10 eq www(hitcnt=6) 0xee3417bc
-access-list INSIDE_POLICY line 2 extended permit icmp 10.30.0.0 255.255.255.0 host 10.30.10.10(hitcnt=4) 0xc6c1b36e
-access-list INSIDE_POLICY line 3 extended permit icmp 10.30.0.0 255.255.255.0 host 10.30.0.1(hitcnt=0) 0x66e0ad51
-access-list INSIDE_POLICY line 4 extended permit icmp 10.30.0.0 255.255.255.0 10.30.10.0 255.255.255.0(hitcnt=8) 0x2ee64694
-access-list DMZ_RETURN; 3 elements; name hash: 0x4b7c2660
-access-list DMZ_RETURN line 1 extended permit icmp host 10.30.10.10 10.30.0.0 255.255.255.0 echo-reply(hitcnt=4) 0x1bba81e3
-access-list DMZ_RETURN line 2 extended permit icmp 10.30.10.0 255.255.255.0 10.30.0.0 255.255.255.0 echo-reply(hitcnt=7) 0x233103d2
-access-list DMZ_RETURN line 3 extended permit tcp host 10.30.10.10 eq www 10.30.0.0 255.255.255.0(hitcnt=3) 0x01ee7747
+access-list INSIDE_POLICY; 4 elements; name hash: 0x98c902ac
+access-list INSIDE_POLICY line 1 extended permit tcp 10.30.0.0 255.255.255.0 host 10.30.10.10 eq www(hitcnt=6) 0x2b04d966
+access-list INSIDE_POLICY line 2 extended permit icmp 10.30.0.0 255.255.255.0 host 10.30.10.10(hitcnt=4) 0xb9884502
+access-list INSIDE_POLICY line 3 extended permit icmp 10.30.0.0 255.255.255.0 host 10.30.0.1(hitcnt=0) 0xd8319d8e
+access-list INSIDE_POLICY line 4 extended permit icmp 10.30.0.0 255.255.255.0 10.30.10.0 255.255.255.0(hitcnt=8) 0x62096365
+access-list DMZ_RETURN; 3 elements; name hash: 0x5a998a79
+access-list DMZ_RETURN line 1 extended permit icmp host 10.30.10.10 10.30.0.0 255.255.255.0 echo-reply(hitcnt=4) 0x4e78063d
+access-list DMZ_RETURN line 2 extended permit icmp 10.30.10.0 255.255.255.0 10.30.0.0 255.255.255.0 echo-reply(hitcnt=7) 0x49320335
+access-list DMZ_RETURN line 3 extended permit tcp host 10.30.10.10 eq www 10.30.0.0 255.255.255.0(hitcnt=3) 0x17351d15
+access-list INSIDE-OUT; 4 elements; name hash: 0x23795397
+access-list INSIDE-OUT line 1 extended permit tcp 10.30.0.0 255.255.255.0 host 10.30.10.10 eq www(hitcnt=5) 0xa9e26d0b
+access-list INSIDE-OUT line 2 extended deny ip 10.30.0.0 255.255.255.0 10.30.10.0 255.255.255.0(hitcnt=13) 0xe2d41593
+access-list INSIDE-OUT line 3 extended permit icmp 10.30.0.0 255.255.255.0 host 10.30.0.1(hitcnt=0) 0x8112646c
+access-list INSIDE-OUT line 4 extended permit ip 10.30.0.0 255.255.255.0 any(hitcnt=0) 0xa40c4e9d
+access-list DMZ-RETURN; 2 elements; name hash: 0x0d5ce1e3
+access-list DMZ-RETURN line 1 extended permit tcp host 10.30.10.10 eq www 10.30.0.0 255.255.255.0(hitcnt=3) 0x752bb6b3
+access-list DMZ-RETURN line 2 extended deny ip 10.30.10.0 255.255.255.0 10.30.0.0 255.255.255.0(hitcnt=0) 0xc0d6e99b
+ciscoasa#
