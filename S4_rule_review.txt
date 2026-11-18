@@ -1,0 +1,29 @@
+SPRINT 4 - FIREWALL RULE REVIEW (Eduardo Maticorena)
+
+REMOVED (no approved requirement, Telnet is unencrypted):
+- INSIDE-OUT: permit tcp inside any eq telnet
+- OUTSIDE-RETURN: permit tcp any eq telnet inside
+
+KEPT:
+INSIDE-OUT 1  permit inside -> web server 10.30.10.10 port 80
+              Justification: users need the company web server in the DMZ.
+INSIDE-OUT 2  deny inside -> rest of DMZ
+              Justification: least privilege; only the web service is needed.
+INSIDE-OUT 3  permit ICMP echo inside -> any
+              Justification: connectivity testing (T-05). Testing exception;
+              remove after final testing.
+INSIDE-OUT 4  permit tcp inside -> any port 80
+              Justification: users need outbound web browsing.
+OUTSIDE-RETURN 1  permit echo-reply to inside
+              Justification: Packet Tracer drops return traffic without it. A real ASA
+	      handles replies statefully, and inspect icmp is already enabled in the global
+              policy, yet Packet Tracer still dropped the replies (simulator limitation).
+OUTSIDE-RETURN 2  permit tcp port 80 replies to inside
+              Justification: same Packet Tracer workaround for web replies.
+OUTSIDE-RETURN 3  deny ICMP echo from outside to inside
+              Justification: blocks outside scanning; gives T-06 evidence.
+DMZ-RETURN 1  permit web server replies to inside
+              Justification: lets the web server answer inside users.
+DMZ-RETURN 2  deny rest of DMZ -> inside
+              Justification: if the DMZ is compromised, the attacker
+              cannot pivot into the internal network (T-08).
