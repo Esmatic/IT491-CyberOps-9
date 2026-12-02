@@ -1,0 +1,33 @@
+S5_test_results.txt
+SPRINT 5 - FINAL FIREWALL SECURITY VALIDATION (Eduardo Maticorena)
+Tested in: CyberOps-9_Eduardo_Sprint5.pkt (copy of CyberOps-9_Nataly_Sprint4.pkt),
+ASA 5506-X, Packet Tracer 9.0.1. Before testing, the two Telnet rules were
+removed (Sprint 4 rule review). All ACL counters were 0 before testing.
+
+T1  Inside-PC1 -> Web Server 10.30.10.10 (HTTP)    Expected: allowed   Result: PASS
+    Evidence: INSIDE-OUT line 1 = 6, DMZ-RETURN line 1 = 3
+T2  Inside-PC1 -> Mail Server 10.30.10.11 (ping)   Expected: blocked   Result: PASS (100% loss)
+    Evidence: INSIDE-OUT line 2 = 4
+T3  Inside-PC1 -> Outside PC 203.0.113.10 (ping)   Expected: allowed   Result: PASS (4/4 on repeat run)
+    Evidence: INSIDE-OUT line 3 = 8, OUTSIDE-RETURN line 1 = 5
+T4  Outside PC -> Inside-PC1 10.30.0.10 (ping)     Expected: blocked   Result: PASS (100% loss)
+    Evidence: OUTSIDE-RETURN line 3 = 4
+T5  Web Server -> Inside-PC1 10.30.0.10 (ping)     Expected: blocked   Result: PASS (100% loss)
+    Evidence: DMZ-RETURN line 2 = 4
+T6  Inside-PC1 -> ASA SSH (admin, 10.30.0.1)       Expected: allowed   Result: PASS (password prompt, login succeeded)
+T7  Outside PC -> ASA SSH (198.51.100.1)           Expected: blocked   Result: PASS (no password prompt, connection failed)
+T8  Web Server -> ASA SSH (10.30.10.1)             Expected: blocked   Result: PASS (connection timed out, host not responding)
+
+LIMITATIONS:
+- T3 first run showed partial loss (1/4) due to a Packet Tracer return-traffic
+  limitation; the repeat run returned 4/4 replies. Explicit return-traffic rules
+  (OUTSIDE-RETURN, DMZ-RETURN) are a Packet Tracer workaround; a real ASA is stateful.
+- Logging commands (logging enable, logging timestamp, logging buffered, show
+  logging) are unsupported in this ASA simulation; ACL hit counters were used
+  as evidence of permit/deny decisions.
+- Other unsupported commands: show conn, show nameif, clear xlate, ACL line insertion.
+- Not tested: outbound web to the Outside (INSIDE-OUT line 4 / OUTSIDE-RETURN line 2)
+  because the Outside PC has no web server.
+- Not tested: published-address access from Outside (198.51.100.10/.11); the
+  integrated file contains only the inside PAT, no static NAT for the DMZ servers.
+- SSH restriction is enforced by the ssh command (not ACLs), so it has no hit counters.
