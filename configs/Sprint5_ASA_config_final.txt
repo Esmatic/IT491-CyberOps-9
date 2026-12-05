@@ -1,0 +1,123 @@
+ciscoasa#show running-config
+ASA Version 9.6(1)
+!
+hostname ciscoasa
+names
+!
+interface GigabitEthernet1/1
+ nameif inside
+ security-level 100
+ ip address 10.30.0.1 255.255.255.0
+!
+interface GigabitEthernet1/2
+ nameif dmz
+ security-level 50
+ ip address 10.30.10.1 255.255.255.0
+!
+interface GigabitEthernet1/3
+ nameif outside
+ security-level 0
+ ip address 198.51.100.1 255.255.255.0
+!
+interface GigabitEthernet1/4
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/5
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/6
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/7
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface GigabitEthernet1/8
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+interface Management1/1
+ management-only
+ no nameif
+ no security-level
+ no ip address
+ shutdown
+!
+object network DMZ-MAIL
+ host 10.30.10.11
+ nat (dmz,outside) static 198.51.100.11
+object network DMZ-WEB
+ host 10.30.10.10
+ nat (dmz,outside) static 198.51.100.10
+object network INSIDE-NET
+ subnet 10.30.0.0 255.255.255.0
+ nat (inside,outside) dynamic interface
+!
+route outside 0.0.0.0 0.0.0.0 198.51.100.2 1
+!
+access-list OUTSIDE-RETURN extended permit icmp any 10.30.0.0 255.255.255.0 echo-reply
+access-list OUTSIDE-RETURN extended permit tcp any eq www 10.30.0.0 255.255.255.0
+access-list OUTSIDE-RETURN extended permit tcp any eq telnet 10.30.0.0 255.255.255.0
+access-list OUTSIDE-RETURN extended deny icmp any 10.30.0.0 255.255.255.0 echo
+access-list OUTSIDE-RETURN extended permit tcp any host 10.30.10.10 eq www
+access-list OUTSIDE-RETURN extended permit tcp any host 198.51.100.10 eq www
+access-list OUTSIDE-RETURN extended permit tcp any host 10.30.10.11 eq smtp
+access-list OUTSIDE-RETURN extended permit tcp any host 198.51.100.11 eq smtp
+access-list OUTSIDE-RETURN extended permit tcp any host 10.30.10.11 eq pop3
+access-list OUTSIDE-RETURN extended permit tcp any host 198.51.100.11 eq pop3
+access-list OUTSIDE-RETURN extended deny ip any host 10.30.10.10
+access-list OUTSIDE-RETURN extended deny ip any host 198.51.100.10
+access-list OUTSIDE-RETURN extended deny ip any host 10.30.10.11
+access-list OUTSIDE-RETURN extended deny ip any host 198.51.100.11
+access-list OUTSIDE-RETURN extended deny ip any 10.30.0.0 255.255.255.0
+access-list DMZ-RETURN extended permit tcp host 10.30.10.10 eq www 10.30.0.0 255.255.255.0
+access-list DMZ-RETURN extended deny ip 10.30.10.0 255.255.255.0 10.30.0.0 255.255.255.0
+access-list DMZ-RETURN extended permit tcp host 10.30.10.10 eq www any
+access-list DMZ-RETURN extended permit tcp host 10.30.10.11 eq smtp any
+access-list DMZ-RETURN extended permit tcp host 10.30.10.11 eq pop3 any
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 host 10.30.10.10 eq www
+access-list INSIDE-OUT extended deny ip 10.30.0.0 255.255.255.0 10.30.10.0 255.255.255.0
+access-list INSIDE-OUT extended permit icmp 10.30.0.0 255.255.255.0 any echo
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 any eq www
+access-list INSIDE-OUT extended permit tcp 10.30.0.0 255.255.255.0 any eq telnet
+!
+!
+access-group OUTSIDE-RETURN in interface outside
+access-group DMZ-RETURN in interface dmz
+access-group INSIDE-OUT in interface inside
+!
+!
+class-map inspection_default
+ match default-inspection-traffic
+!
+policy-map type inspect dns preset_dns_map
+ parameters
+  message-length maximum 512
+policy-map global_policy
+ class inspection_default
+  inspect dns preset_dns_map
+  inspect ftp 
+  inspect icmp 
+  inspect tftp 
+!
+service-policy global_policy global
+!
+telnet timeout 5
+ssh timeout 5
+!
+!
+!
+!
